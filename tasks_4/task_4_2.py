@@ -3,8 +3,12 @@ from polars.testing import assert_frame_equal
 
 
 def filter_before_expensive_agg(lf: pl.LazyFrame, min_year: int) -> pl.DataFrame:
-    # Напишите ваш код здесь
-    raise NotImplementedError
+    return (
+        lf.filter(pl.col("year") >= min_year)
+        .group_by("user_id")
+        .agg(pl.col("amount").mean().alias("avg_amount"))
+        .collect()
+    )
 
 
 def test_filter_before_agg_result_and_plan() -> None:
